@@ -1,24 +1,20 @@
 import React from 'react';
-import { ShoppingBag, Settings2, Sparkles, X, Trash2 } from 'lucide-react';
+import { ShoppingBag, X, Trash2 } from 'lucide-react';
 import type { Product } from '../db';
 
+import { useNavigate } from 'react-router-dom';
 import logoImg from '../assets/logo.png';
 
 interface NavbarProps {
-  currentView: 'shop' | 'admin';
-  setView: (view: 'shop' | 'admin') => void;
   cart: { product: Product; quantity: number }[];
   removeFromCart: (productId: string) => void;
-  checkout: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  currentView,
-  setView,
   cart,
   removeFromCart,
-  checkout
 }) => {
+  const navigate = useNavigate();
   const [isCartOpen, setIsCartOpen] = React.useState(false);
   const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
   const totalPrice = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
@@ -36,7 +32,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       justifyContent: 'space-between',
       alignItems: 'center'
     }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', cursor: 'pointer' }} onClick={() => setView('shop')}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', cursor: 'pointer' }} onClick={() => navigate('/')}>
         <img src={logoImg} alt="Chilanka Logo" style={{ width: '32px', height: '32px', borderRadius: '50%', border: '1px solid var(--gold-primary)' }} />
         <div>
           <h1 style={{
@@ -56,38 +52,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-        <button
-          onClick={() => setView(currentView === 'shop' ? 'admin' : 'shop')}
-          style={{
-            background: 'transparent',
-            color: currentView === 'admin' ? 'var(--gold-primary)' : 'var(--text-secondary)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            fontSize: '0.85rem',
-            fontWeight: 500,
-            cursor: 'pointer',
-            padding: '0.5rem 1rem',
-            borderRadius: '6px',
-            transition: 'all 0.3s ease',
-            border: currentView === 'admin' ? '1px solid var(--gold-primary)' : '1px solid transparent'
-          }}
-        >
-          {currentView === 'shop' ? (
-            <>
-              <Settings2 size={16} />
-              <span>Admin Dashboard</span>
-            </>
-          ) : (
-            <>
-              <Sparkles size={16} />
-              <span>Enter Store</span>
-            </>
-          )}
-        </button>
-
-        {currentView === 'shop' && (
-          <div style={{ position: 'relative' }}>
+        <div style={{ position: 'relative' }}>
             <button
               onClick={() => setIsCartOpen(!isCartOpen)}
               style={{
@@ -188,15 +153,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                           <span style={{ color: 'var(--text-secondary)' }}>Subtotal</span>
                           <span style={{ fontWeight: 'bold', color: 'var(--gold-primary)' }}>₹{totalPrice.toLocaleString('en-IN')}</span>
                         </div>
-                        <button 
-                          className="btn-gold" 
+                        <button
+                          className="btn-gold"
+                          style={{ width: '100%', padding: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
                           onClick={() => {
-                            checkout();
                             setIsCartOpen(false);
+                            navigate('/checkout');
                           }}
-                          style={{ width: '100%' }}
                         >
-                          Proceed to Checkout
+                          <ShoppingBag size={16} /> Proceed to Checkout
                         </button>
                       </div>
                     </>
@@ -205,7 +170,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </>
             )}
           </div>
-        )}
       </div>
     </nav>
   );

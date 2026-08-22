@@ -9,11 +9,14 @@ import type { CustomerInfo } from './components/CheckoutFlow';
 import confetti from 'canvas-confetti';
 import logoImg from './assets/logo.png';
 
+import { Routes, Route, useLocation } from 'react-router-dom';
+
 export default function App() {
-  const [currentView, setView] = React.useState<'shop' | 'admin' | 'checkout'>('shop');
   const [products, setProducts] = React.useState<Product[]>([]);
   const [orders, setOrders] = React.useState<Order[]>([]);
   const [cart, setCart] = React.useState<{ product: Product; quantity: number }[]>([]);
+  const location = useLocation();
+  const isCheckout = location.pathname === '/checkout';
 
   // Load database items on startup
   React.useEffect(() => {
@@ -54,12 +57,9 @@ export default function App() {
     setCart(cart.filter(item => item.product.id !== productId));
   };
 
-  // Navigate to checkout page instead of alert
-  const handleCheckout = () => {
-    if (cart.length === 0) return;
-    setView('checkout');
-  };
-
+  // Handled by links now, but checkout button still needs a way to navigate if it was a prop.
+  // We'll update the Navbar to use `useNavigate()` directly for the checkout button, 
+  // but for now we can just remove this function and handle it in the Navbar component.
   // Called when user places order from CheckoutFlow
   const handleOrderComplete = (customerInfo: CustomerInfo) => {
     const subtotal = cart.reduce((acc, c) => acc + c.product.price * c.quantity, 0);
@@ -100,63 +100,61 @@ export default function App() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* Hide navbar on checkout page for a clean focused experience */}
-      {currentView !== 'checkout' && (
+      {!isCheckout && (
         <Navbar
-          currentView={currentView === 'admin' ? 'admin' : 'shop'}
-          setView={(v) => setView(v)}
           cart={cart}
           removeFromCart={removeFromCart}
-          checkout={handleCheckout}
         />
       )}
 
       <main style={{ flex: 1 }}>
-        {currentView === 'shop' && (
-          <>
-            {/* Visual editorial hero panel */}
-            <header style={{
-              background: 'linear-gradient(rgba(0,0,0,0.6), rgba(10,10,10,1)), url("https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1600&q=80")',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              padding: '6rem 2rem',
-              textAlign: 'center',
-              borderBottom: '1px solid var(--border-color)',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '1rem'
-            }}>
-              <div style={{ background: 'rgba(18, 18, 18, 0.8)', border: '1px solid var(--border-color)', padding: '2rem 3rem', borderRadius: '12px', backdropFilter: 'blur(8px)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <img src={logoImg} alt="Chilanka Brand Logo" style={{ width: '80px', height: '80px', borderRadius: '50%', marginBottom: '1.2rem', border: '2px solid var(--gold-primary)' }} />
-                <h1 style={{ fontSize: '3rem', fontWeight: '300', letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>CHILANKA</h1>
-                <span style={{ fontSize: '0.85rem', color: 'var(--gold-primary)', textTransform: 'uppercase', letterSpacing: '0.4em' }}>Elegant Ear Wear Exclusives</span>
-              </div>
-            </header>
+        <Routes>
+          <Route path="/" element={
+            <>
+              {/* Visual editorial hero panel */}
+              <header style={{
+                background: 'linear-gradient(rgba(0,0,0,0.6), rgba(10,10,10,1)), url("https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1600&q=80")',
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                padding: '6rem 2rem',
+                textAlign: 'center',
+                borderBottom: '1px solid var(--border-color)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '1rem'
+              }}>
+                <div style={{ background: 'rgba(18, 18, 18, 0.8)', border: '1px solid var(--border-color)', padding: '2rem 3rem', borderRadius: '12px', backdropFilter: 'blur(8px)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                  <img src={logoImg} alt="Chilanka Brand Logo" style={{ width: '80px', height: '80px', borderRadius: '50%', marginBottom: '1.2rem', border: '2px solid var(--gold-primary)' }} />
+                  <h1 style={{ fontSize: '3rem', fontWeight: '300', letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>CHILANKA</h1>
+                  <span style={{ fontSize: '0.85rem', color: 'var(--gold-primary)', textTransform: 'uppercase', letterSpacing: '0.4em' }}>Elegant Ear Wear Exclusives</span>
+                </div>
+              </header>
 
-            <EarringShowcase products={products} addToCart={addToCart} />
-          </>
-        )}
+              <EarringShowcase products={products} addToCart={addToCart} />
+            </>
+          } />
 
-        {currentView === 'admin' && (
-          <AdminPanel
-            products={products}
-            orders={orders}
-            onUpdateProducts={handleUpdateProducts}
-            onUpdateOrders={handleUpdateOrders}
-          />
-        )}
+          <Route path="/admin-secure-portal-987" element={
+            <AdminPanel
+              products={products}
+              orders={orders}
+              onUpdateProducts={handleUpdateProducts}
+              onUpdateOrders={handleUpdateOrders}
+            />
+          } />
 
-        {currentView === 'checkout' && (
-          <CheckoutFlow
-            cart={cart}
-            onOrderComplete={handleOrderComplete}
-            onBack={() => setView('shop')}
-          />
-        )}
+          <Route path="/checkout" element={
+            <CheckoutFlow
+              cart={cart}
+              onOrderComplete={handleOrderComplete}
+            />
+          } />
+        </Routes>
       </main>
 
-      {currentView !== 'checkout' && (
+      {!isCheckout && (
         <footer style={{
           textAlign: 'center',
           padding: '3rem 2rem',

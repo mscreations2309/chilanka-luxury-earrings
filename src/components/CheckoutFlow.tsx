@@ -10,7 +10,6 @@ interface CartItem {
 interface CheckoutFlowProps {
   cart: CartItem[];
   onOrderComplete: (customerInfo: CustomerInfo) => void;
-  onBack: () => void;
 }
 
 export interface CustomerInfo {
@@ -30,7 +29,10 @@ export interface CustomerInfo {
 
 type Step = 'address' | 'payment' | 'review' | 'success';
 
-export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({ cart, onOrderComplete, onBack }) => {
+import { useNavigate } from 'react-router-dom';
+
+export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({ cart, onOrderComplete }) => {
+  const navigate = useNavigate();
   const [step, setStep] = React.useState<Step>('address');
   const [customerInfo, setCustomerInfo] = React.useState<CustomerInfo>({
     name: '',
@@ -231,7 +233,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({ cart, onOrderComplet
                 </div>
 
                 <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem' }}>
-                  <button className="btn-outline" onClick={onBack} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <button className="btn-outline" onClick={() => navigate('/')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <ChevronLeft size={16} /> Back to Cart
                   </button>
                   <button className="btn-gold" id="checkout-next-address" onClick={handleNextFromAddress} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
@@ -445,7 +447,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({ cart, onOrderComplet
                   </div>
                 </div>
 
-                <button id="checkout-continue-shopping" className="btn-gold" onClick={onBack} style={{ padding: '0.9rem 2.5rem', fontSize: '0.95rem' }}>
+                <button id="checkout-continue-shopping" className="btn-gold" onClick={() => navigate('/')} style={{ padding: '0.9rem 2.5rem', fontSize: '0.95rem' }}>
                   Continue Shopping
                 </button>
               </div>
