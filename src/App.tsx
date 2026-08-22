@@ -1,0 +1,159 @@
+import React from 'react';
+import { db } from './db';
+import type { Product, Order } from './db';
+import { Navbar } from './components/Navbar';
+import { EarringShowcase } from './components/EarringShowcase';
+import { AdminPanel } from './components/AdminPanel';
+import confetti from 'canvas-confetti';
+import { Crown } from 'lucide-react';
+
+export default function App() {
+  const [currentView, setView] = React.useState<'shop' | 'admin'>('shop');
+  const [products, setProducts] = React.useState<Product[]>([]);
+  const [orders, setOrders] = React.useState<Order[]>([]);
+  const [cart, setCart] = React.useState<{ product: Product; quantity: number }[]>([]);
+
+  // Load database items on startup
+  React.useEffect(() => {
+    setProducts(db.getProducts());
+    setOrders(db.getOrders());
+  }, []);
+
+  const handleUpdateProducts = (newProducts: Product[]) => {
+    setProducts(newProducts);
+    db.saveProducts(newProducts);
+  };
+
+  const handleUpdateOrders = (newOrders: Order[]) => {
+    setOrders(newOrders);
+    db.saveOrders(newOrders);
+  };
+
+  const addToCart = (product: Product) => {
+    const existing = cart.find(item => item.product.id === product.id);
+    if (existing) {
+      setCart(cart.map(item =>
+        item.product.id === product.id
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      ));
+    } else {
+      setCart([...cart, { product, quantity: 1 }]);
+    }
+    
+    // Add success feedback toast / message
+    confetti({
+      particleCount: 40,
+      spread: 60,
+      origin: { y: 0.8 },
+      colors: ['#d4af37', '#f3e5ab', '#ffffff']
+    });
+  };
+
+  const removeFromCart = (productId: string) => {
+    setCart(cart.filter(item => item.product.id !== productId));
+  };
+
+  const handleCheckout = () => {
+    if (cart.length === 0) return;
+
+    // Build custom invoice order
+    const subtotal = cart.reduce((acc, c) => acc + c.product.price * c.quantity, 0);
+    const newOrder: Order = {
+      id: `ORD-${Math.floor(100000 + Math.random() * 900000)}`,
+      customerName: 'Guest Collector',
+      customerEmail: 'collector@grace.luxury',
+      items: [...cart],
+      total: subtotal,
+      status: 'Pending',
+      date: new Date().toLocaleDateString()
+    };
+
+    const nextOrders = [newOrder, ...orders];
+    handleUpdateOrders(nextOrders);
+
+    // Deduct stock
+    const nextProducts = products.map(p => {
+      const cartItem = cart.find(item => item.product.id === p.id);
+      if (cartItem) {
+        return { ...p, stock: Math.max(0, p.stock - cartItem.quantity) };
+      }
+      return p;
+    });
+    handleUpdateProducts(nextProducts);
+
+    // Empty cart and celebrate
+    setCart([]);
+    confetti({
+      particleCount: 150,
+      spread: 80,
+      origin: { y: 0.5 },
+      colors: ['#d4af37', '#f3e5ab', '#ffffff']
+    });
+    alert('Thank you! Your elegant order has been placed. Preview it inside the Admin Dashboard.');
+  };
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <Navbar
+        currentView={currentView}
+        setView={setView}
+        cart={cart}
+        removeFromCart={removeFromCart}
+        checkout={handleCheckout}
+      />
+
+      <main style={{ flex: 1 }}>
+        {currentView === 'shop' ? (
+          <>
+            {/* Visual editorial hero panel */}
+            <header style={{
+              background: 'linear-gradient(rgba(0,0,0,0.6), rgba(10,10,10,1)), url("https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1600&q=80")',
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              padding: '6rem 2rem',
+              textAlign: 'center',
+              borderBottom: '1px solid var(--border-color)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '1rem'
+            }}>
+              <div style={{ background: 'rgba(18, 18, 18, 0.8)', border: '1px solid var(--border-color)', padding: '2rem 3rem', borderRadius: '12px', backdropFilter: 'blur(8px)' }}>
+                <Crown style={{ color: 'var(--gold-primary)', width: '40px', height: '40px', marginBottom: '1rem' }} />
+                <h1 style={{ fontSize: '3rem', fontWeight: '300', letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>CHILANKA</h1>
+                <span style={{ fontSize: '0.85rem', color: 'var(--gold-primary)', textTransform: 'uppercase', letterSpacing: '0.4em' }}>Elegant Ear Wear Exclusives</span>
+              </div>
+            </header>
+
+            <EarringShowcase products={products} addToCart={addToCart} />
+          </>
+        ) : (
+          <AdminPanel
+            products={products}
+            orders={orders}
+            onUpdateProducts={handleUpdateProducts}
+            onUpdateOrders={handleUpdateOrders}
+          />
+        )}
+      </main>
+
+      <footer style={{
+        textAlign: 'center',
+        padding: '3rem 2rem',
+        borderTop: '1px solid var(--border-color)',
+        color: 'var(--text-secondary)',
+        fontSize: '0.8rem',
+        background: 'var(--bg-secondary)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: '0.5rem'
+      }}>
+        <p>© {new Date().getFullYear()} CHILANKA WITH GRACE. All Rights Reserved.</p>
+        <p style={{ color: 'var(--text-muted)' }}>Premium Crafts & Gold Ear Wear Exclusives</p>
+      </footer>
+    </div>
+  );
+}
