@@ -225,8 +225,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({ cart, onOrderComplet
                   <div style={{ gridColumn: '1 / -1' }}>
                     <label style={labelStyle}><Landmark size={12} /> State *</label>
                     <select id="checkout-state" style={{ ...inputStyle, borderColor: errors.state ? '#ef4444' : 'var(--border-color)', cursor: 'pointer' }} value={customerInfo.state} onChange={(e) => setCustomerInfo({ ...customerInfo, state: e.target.value })}>
-                      <option value="">Select State</option>
-                      {indianStates.map(s => <option key={s} value={s}>{s}</option>)}
+                      <option value="" style={{ background: '#111', color: '#fff' }}>Select State</option>
+                      {indianStates.map(s => <option key={s} value={s} style={{ background: '#111', color: '#fff' }}>{s}</option>)}
                     </select>
                     {errors.state && <p style={errorStyle}>{errors.state}</p>}
                   </div>
