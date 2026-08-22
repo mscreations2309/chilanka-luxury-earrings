@@ -22,6 +22,7 @@ export default function App() {
   const [cart, setCart] = React.useState<{ product: Product; quantity: number }[]>([]);
   const [user, setUser] = React.useState<User | null>(null);
   const [isAuthLoading, setIsAuthLoading] = React.useState(true);
+  const [isCartLoaded, setIsCartLoaded] = React.useState(false);
   const location = useLocation();
   const isCheckout = location.pathname === '/checkout';
 
@@ -37,6 +38,7 @@ export default function App() {
       setIsAuthLoading(false);
       
       if (currentUser) {
+        setIsCartLoaded(false); // Reset while loading from DB
         // Fetch cart from Firestore
         try {
           const userDoc = await getDoc(doc(firestore, 'users', currentUser.uid));
@@ -48,7 +50,11 @@ export default function App() {
           }
         } catch (e) {
           console.error("Error fetching cart from Firestore", e);
+        } finally {
+          setIsCartLoaded(true); // Finished loading
         }
+      } else {
+        setIsCartLoaded(false);
       }
     });
     return () => unsubscribe();
@@ -56,11 +62,11 @@ export default function App() {
 
   // Sync cart to Firestore when it changes
   React.useEffect(() => {
-    if (user && !isAuthLoading) {
+    if (user && !isAuthLoading && isCartLoaded) {
       setDoc(doc(firestore, 'users', user.uid), { cart }, { merge: true })
         .catch(e => console.error("Error saving cart to Firestore", e));
     }
-  }, [cart, user, isAuthLoading]);
+  }, [cart, user, isAuthLoading, isCartLoaded]);
 
   const handleUpdateProducts = (newProducts: Product[]) => {
     setProducts(newProducts);
