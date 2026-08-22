@@ -19,7 +19,10 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 export default function App() {
   const [products, setProducts] = React.useState<Product[]>([]);
   const [orders, setOrders] = React.useState<Order[]>([]);
-  const [cart, setCart] = React.useState<{ product: Product; quantity: number }[]>([]);
+  const [cart, setCart] = React.useState<{ product: Product; quantity: number }[]>(() => {
+    const saved = localStorage.getItem('chilanka_cart');
+    return saved ? JSON.parse(saved) : [];
+  });
   const [user, setUser] = React.useState<User | null>(null);
   const [isAuthLoading, setIsAuthLoading] = React.useState(true);
   const [isCartLoaded, setIsCartLoaded] = React.useState(false);
@@ -60,8 +63,11 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Sync cart to Firestore when it changes
+  // Sync cart to Firestore and localStorage when it changes
   React.useEffect(() => {
+    // Always save to localStorage so guests don't lose their cart on refresh
+    localStorage.setItem('chilanka_cart', JSON.stringify(cart));
+
     if (user && !isAuthLoading && isCartLoaded) {
       setDoc(doc(firestore, 'users', user.uid), { cart }, { merge: true })
         .catch(e => console.error("Error saving cart to Firestore", e));
