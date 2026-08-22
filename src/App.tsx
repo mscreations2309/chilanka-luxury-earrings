@@ -4,11 +4,13 @@ import type { Product, Order } from './db';
 import { Navbar } from './components/Navbar';
 import { EarringShowcase } from './components/EarringShowcase';
 import { AdminPanel } from './components/AdminPanel';
+import { CheckoutFlow } from './components/CheckoutFlow';
+import type { CustomerInfo } from './components/CheckoutFlow';
 import confetti from 'canvas-confetti';
 import { Crown } from 'lucide-react';
 
 export default function App() {
-  const [currentView, setView] = React.useState<'shop' | 'admin'>('shop');
+  const [currentView, setView] = React.useState<'shop' | 'admin' | 'checkout'>('shop');
   const [products, setProducts] = React.useState<Product[]>([]);
   const [orders, setOrders] = React.useState<Order[]>([]);
   const [cart, setCart] = React.useState<{ product: Product; quantity: number }[]>([]);
@@ -40,8 +42,6 @@ export default function App() {
     } else {
       setCart([...cart, { product, quantity: 1 }]);
     }
-    
-    // Add success feedback toast / message
     confetti({
       particleCount: 40,
       spread: 60,
@@ -54,23 +54,29 @@ export default function App() {
     setCart(cart.filter(item => item.product.id !== productId));
   };
 
+  // Navigate to checkout page instead of alert
   const handleCheckout = () => {
     if (cart.length === 0) return;
+    setView('checkout');
+  };
 
-    // Build custom invoice order
+  // Called when user places order from CheckoutFlow
+  const handleOrderComplete = (customerInfo: CustomerInfo) => {
     const subtotal = cart.reduce((acc, c) => acc + c.product.price * c.quantity, 0);
+    const deliveryFee = subtotal > 50000 ? 0 : 299;
+    const total = subtotal + deliveryFee;
+
     const newOrder: Order = {
       id: `ORD-${Math.floor(100000 + Math.random() * 900000)}`,
-      customerName: 'Guest Collector',
-      customerEmail: 'collector@grace.luxury',
+      customerName: customerInfo.name,
+      customerEmail: customerInfo.email,
       items: [...cart],
-      total: subtotal,
+      total,
       status: 'Pending',
-      date: new Date().toLocaleDateString()
+      date: new Date().toLocaleDateString('en-IN')
     };
 
-    const nextOrders = [newOrder, ...orders];
-    handleUpdateOrders(nextOrders);
+    handleUpdateOrders([newOrder, ...orders]);
 
     // Deduct stock
     const nextProducts = products.map(p => {
@@ -81,30 +87,31 @@ export default function App() {
       return p;
     });
     handleUpdateProducts(nextProducts);
-
-    // Empty cart and celebrate
     setCart([]);
+
     confetti({
-      particleCount: 150,
-      spread: 80,
-      origin: { y: 0.5 },
+      particleCount: 200,
+      spread: 100,
+      origin: { y: 0.4 },
       colors: ['#d4af37', '#f3e5ab', '#ffffff']
     });
-    alert('Thank you! Your elegant order has been placed. Preview it inside the Admin Dashboard.');
   };
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <Navbar
-        currentView={currentView}
-        setView={setView}
-        cart={cart}
-        removeFromCart={removeFromCart}
-        checkout={handleCheckout}
-      />
+      {/* Hide navbar on checkout page for a clean focused experience */}
+      {currentView !== 'checkout' && (
+        <Navbar
+          currentView={currentView === 'admin' ? 'admin' : 'shop'}
+          setView={(v) => setView(v)}
+          cart={cart}
+          removeFromCart={removeFromCart}
+          checkout={handleCheckout}
+        />
+      )}
 
       <main style={{ flex: 1 }}>
-        {currentView === 'shop' ? (
+        {currentView === 'shop' && (
           <>
             {/* Visual editorial hero panel */}
             <header style={{
@@ -129,7 +136,9 @@ export default function App() {
 
             <EarringShowcase products={products} addToCart={addToCart} />
           </>
-        ) : (
+        )}
+
+        {currentView === 'admin' && (
           <AdminPanel
             products={products}
             orders={orders}
@@ -137,23 +146,33 @@ export default function App() {
             onUpdateOrders={handleUpdateOrders}
           />
         )}
+
+        {currentView === 'checkout' && (
+          <CheckoutFlow
+            cart={cart}
+            onOrderComplete={handleOrderComplete}
+            onBack={() => setView('shop')}
+          />
+        )}
       </main>
 
-      <footer style={{
-        textAlign: 'center',
-        padding: '3rem 2rem',
-        borderTop: '1px solid var(--border-color)',
-        color: 'var(--text-secondary)',
-        fontSize: '0.8rem',
-        background: 'var(--bg-secondary)',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '0.5rem'
-      }}>
-        <p>© {new Date().getFullYear()} CHILANKA WITH GRACE. All Rights Reserved.</p>
-        <p style={{ color: 'var(--text-muted)' }}>Premium Crafts & Gold Ear Wear Exclusives</p>
-      </footer>
+      {currentView !== 'checkout' && (
+        <footer style={{
+          textAlign: 'center',
+          padding: '3rem 2rem',
+          borderTop: '1px solid var(--border-color)',
+          color: 'var(--text-secondary)',
+          fontSize: '0.8rem',
+          background: 'var(--bg-secondary)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '0.5rem'
+        }}>
+          <p>© {new Date().getFullYear()} CHILANKA WITH GRACE. All Rights Reserved.</p>
+          <p style={{ color: 'var(--text-muted)' }}>Premium Crafts & Gold Ear Wear Exclusives</p>
+        </footer>
+      )}
     </div>
   );
 }
