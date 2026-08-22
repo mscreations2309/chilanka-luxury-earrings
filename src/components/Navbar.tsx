@@ -2,7 +2,7 @@ import React from 'react';
 import { ShoppingBag, Settings2, Sparkles, X, Trash2 } from 'lucide-react';
 import type { Product } from '../db';
 
-import logoImg from '../assets/logo.jpg';
+import logoImg from '../assets/logo.png';
 
 interface NavbarProps {
   currentView: 'shop' | 'admin';

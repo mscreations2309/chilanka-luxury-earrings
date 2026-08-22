@@ -7,7 +7,7 @@ import { AdminPanel } from './components/AdminPanel';
 import { CheckoutFlow } from './components/CheckoutFlow';
 import type { CustomerInfo } from './components/CheckoutFlow';
 import confetti from 'canvas-confetti';
-import logoImg from './assets/logo.jpg';
+import logoImg from './assets/logo.png';
 
 export default function App() {
   const [currentView, setView] = React.useState<'shop' | 'admin' | 'checkout'>('shop');
