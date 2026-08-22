@@ -4,6 +4,7 @@ import type { Product, Order } from './db';
 import { Navbar } from './components/Navbar';
 import { EarringShowcase } from './components/EarringShowcase';
 import { AdminPanel } from './components/AdminPanel';
+import { AdminAuth } from './components/AdminAuth';
 import { CheckoutFlow } from './components/CheckoutFlow';
 import type { CustomerInfo } from './components/CheckoutFlow';
 import confetti from 'canvas-confetti';
@@ -137,12 +138,14 @@ export default function App() {
           } />
 
           <Route path="/admin-secure-portal-987" element={
-            <AdminPanel
-              products={products}
-              orders={orders}
-              onUpdateProducts={handleUpdateProducts}
-              onUpdateOrders={handleUpdateOrders}
-            />
+            <AdminAuth>
+              <AdminPanel
+                products={products}
+                orders={orders}
+                onUpdateProducts={handleUpdateProducts}
+                onUpdateOrders={handleUpdateOrders}
+              />
+            </AdminAuth>
           } />
 
           <Route path="/checkout" element={
