@@ -7,7 +7,7 @@ import { AdminPanel } from './components/AdminPanel';
 import { CheckoutFlow } from './components/CheckoutFlow';
 import type { CustomerInfo } from './components/CheckoutFlow';
 import confetti from 'canvas-confetti';
-import { Crown } from 'lucide-react';
+import logoImg from './assets/logo.jpg';
 
 export default function App() {
   const [currentView, setView] = React.useState<'shop' | 'admin' | 'checkout'>('shop');
@@ -127,8 +127,8 @@ export default function App() {
               justifyContent: 'center',
               gap: '1rem'
             }}>
-              <div style={{ background: 'rgba(18, 18, 18, 0.8)', border: '1px solid var(--border-color)', padding: '2rem 3rem', borderRadius: '12px', backdropFilter: 'blur(8px)' }}>
-                <Crown style={{ color: 'var(--gold-primary)', width: '40px', height: '40px', marginBottom: '1rem' }} />
+              <div style={{ background: 'rgba(18, 18, 18, 0.8)', border: '1px solid var(--border-color)', padding: '2rem 3rem', borderRadius: '12px', backdropFilter: 'blur(8px)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <img src={logoImg} alt="Chilanka Brand Logo" style={{ width: '80px', height: '80px', borderRadius: '50%', marginBottom: '1.2rem', border: '2px solid var(--gold-primary)' }} />
                 <h1 style={{ fontSize: '3rem', fontWeight: '300', letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>CHILANKA</h1>
                 <span style={{ fontSize: '0.85rem', color: 'var(--gold-primary)', textTransform: 'uppercase', letterSpacing: '0.4em' }}>Elegant Ear Wear Exclusives</span>
               </div>

@@ -1,6 +1,8 @@
 import React from 'react';
-import { ShoppingBag, Crown, Settings2, Sparkles, X, Trash2 } from 'lucide-react';
+import { ShoppingBag, Settings2, Sparkles, X, Trash2 } from 'lucide-react';
 import type { Product } from '../db';
+
+import logoImg from '../assets/logo.jpg';
 
 interface NavbarProps {
   currentView: 'shop' | 'admin';
@@ -35,7 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       alignItems: 'center'
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', cursor: 'pointer' }} onClick={() => setView('shop')}>
-        <Crown style={{ color: 'var(--gold-primary)', width: '28px', height: '28px' }} />
+        <img src={logoImg} alt="Chilanka Logo" style={{ width: '32px', height: '32px', borderRadius: '50%', border: '1px solid var(--gold-primary)' }} />
         <div>
           <h1 style={{
             fontSize: '1.4rem',
