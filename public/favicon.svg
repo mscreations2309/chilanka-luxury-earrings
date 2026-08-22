@@ -1,27 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <!-- Transparent Background (No background rect) -->
+  <defs>
+    <!-- Dark/Black and Gold/Yellow Gradient -->
+    <linearGradient id="luxury-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050505" />
+      <stop offset="60%" stop-color="#2a2208" />
+      <stop offset="100%" stop-color="#d4af37" />
+    </linearGradient>
+  </defs>
+
+  <!-- Circular background badge with black and gold gradient for visibility on dark/light tabs -->
+  <circle cx="50" cy="50" r="48" fill="url(#luxury-gradient)" stroke="#d4af37" stroke-width="2.5" />
   
   <!-- Crown -->
-  <g fill="none" stroke="#d4af37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="18,40 25,20 35,32 50,14 65,32 75,20 82,40 18,40"/>
-    <line x1="18" y1="40" x2="82" y2="40"/>
+  <g fill="none" stroke="#f3e5ab" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="20,42 27,24 36,35 50,18 64,35 73,24 80,42 20,42"/>
+    <line x1="20" y1="42" x2="80" y2="42"/>
     <!-- Crown jewel dots -->
-    <circle cx="25" cy="20" r="2.5" fill="#d4af37"/>
-    <circle cx="50" cy="14" r="3" fill="#f3e5ab"/>
-    <circle cx="75" cy="20" r="2.5" fill="#d4af37"/>
+    <circle cx="27" cy="24" r="2" fill="#f3e5ab"/>
+    <circle cx="50" cy="18" r="2.5" fill="#ffffff"/>
+    <circle cx="73" cy="24" r="2" fill="#f3e5ab"/>
   </g>
   
   <!-- Earring drop stem -->
-  <line x1="50" y1="40" x2="50" y2="52" stroke="#d4af37" stroke-width="3" stroke-linecap="round"/>
+  <line x1="50" y1="42" x2="50" y2="53" stroke="#f3e5ab" stroke-width="3" stroke-linecap="round"/>
   
   <!-- Earring teardrop body -->
-  <path d="M50 52 C37 57 33 68 33 74 C33 84 40.5 90 50 90 C59.5 90 67 84 67 74 C67 68 63 57 50 52 Z"
-        fill="none" stroke="#d4af37" stroke-width="3"/>
+  <path d="M50 53 C38 58 34 68 34 74 C34 83 41 89 50 89 C59 89 66 83 66 74 C66 68 62 58 50 53 Z"
+        fill="none" stroke="#f3e5ab" stroke-width="3"/>
         
   <!-- Inner detail lines -->
-  <path d="M50 58 C43 62 41 70 41 74 C41 80 45 85 50 85"
-        fill="none" stroke="#aa7c11" stroke-width="1.5" opacity="0.9"/>
+  <path d="M50 59 C44 63 42 70 42 74 C42 79 46 84 50 84"
+        fill="none" stroke="#d4af37" stroke-width="1.5" opacity="0.95"/>
         
   <!-- Pearl drop inside -->
-  <circle cx="50" cy="78" r="5" fill="#f3e5ab" opacity="0.95"/>
+  <circle cx="50" cy="77" r="4.5" fill="#ffffff" opacity="0.95"/>
 </svg>
