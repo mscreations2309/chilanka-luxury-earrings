@@ -8,11 +8,17 @@ import logoImg from '../assets/logo.png';
 interface NavbarProps {
   cart: { product: Product; quantity: number }[];
   removeFromCart: (productId: string) => void;
+  user: any;
+  onSignIn: () => void;
+  onSignOut: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   cart,
   removeFromCart,
+  user,
+  onSignIn,
+  onSignOut,
 }) => {
   const navigate = useNavigate();
   const [isCartOpen, setIsCartOpen] = React.useState(false);
@@ -52,6 +58,42 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+        
+        {user ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+            <img 
+              src={user.photoURL || 'https://via.placeholder.com/32'} 
+              alt="Profile" 
+              style={{ width: '32px', height: '32px', borderRadius: '50%', border: '1px solid var(--gold-primary)' }} 
+            />
+            <button 
+              onClick={onSignOut}
+              style={{
+                background: 'transparent',
+                border: '1px solid var(--border-color)',
+                color: 'var(--text-secondary)',
+                padding: '0.4rem 0.8rem',
+                borderRadius: '4px',
+                cursor: 'pointer',
+                fontSize: '0.8rem'
+              }}
+            >
+              Sign Out
+            </button>
+          </div>
+        ) : (
+          <button 
+            onClick={onSignIn}
+            className="btn-gold"
+            style={{
+              padding: '0.4rem 1rem',
+              fontSize: '0.85rem'
+            }}
+          >
+            Sign In
+          </button>
+        )}
+
         <div style={{ position: 'relative' }}>
             <button
               onClick={() => setIsCartOpen(!isCartOpen)}

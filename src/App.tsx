@@ -11,11 +11,16 @@ import confetti from 'canvas-confetti';
 import logoImg from './assets/logo.png';
 
 import { Routes, Route, useLocation } from 'react-router-dom';
+import { auth, googleProvider, firestore } from './firebase';
+import { signInWithPopup, signOut, onAuthStateChanged, User } from 'firebase/auth';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 export default function App() {
   const [products, setProducts] = React.useState<Product[]>([]);
   const [orders, setOrders] = React.useState<Order[]>([]);
   const [cart, setCart] = React.useState<{ product: Product; quantity: number }[]>([]);
+  const [user, setUser] = React.useState<User | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = React.useState(true);
   const location = useLocation();
   const isCheckout = location.pathname === '/checkout';
 
@@ -24,6 +29,37 @@ export default function App() {
     setProducts(db.getProducts());
     setOrders(db.getOrders());
   }, []);
+
+  React.useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setUser(currentUser);
+      setIsAuthLoading(false);
+      
+      if (currentUser) {
+        // Fetch cart from Firestore
+        try {
+          const userDoc = await getDoc(doc(firestore, 'users', currentUser.uid));
+          if (userDoc.exists()) {
+            const data = userDoc.data();
+            if (data.cart) {
+              setCart(data.cart);
+            }
+          }
+        } catch (e) {
+          console.error("Error fetching cart from Firestore", e);
+        }
+      }
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Sync cart to Firestore when it changes
+  React.useEffect(() => {
+    if (user && !isAuthLoading) {
+      setDoc(doc(firestore, 'users', user.uid), { cart }, { merge: true })
+        .catch(e => console.error("Error saving cart to Firestore", e));
+    }
+  }, [cart, user, isAuthLoading]);
 
   const handleUpdateProducts = (newProducts: Product[]) => {
     setProducts(newProducts);
@@ -98,6 +134,23 @@ export default function App() {
     });
   };
 
+  const handleSignIn = async () => {
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (error) {
+      console.error('Login failed:', error);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth);
+      setCart([]); // Clear local cart on logout
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
+  };
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* Hide navbar on checkout page for a clean focused experience */}
@@ -105,6 +158,9 @@ export default function App() {
         <Navbar
           cart={cart}
           removeFromCart={removeFromCart}
+          user={user}
+          onSignIn={handleSignIn}
+          onSignOut={handleSignOut}
         />
       )}
 
