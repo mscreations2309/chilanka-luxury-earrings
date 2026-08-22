@@ -101,7 +101,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
           <div>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>Delivered/Shipped Revenue</p>
-            <h3 style={{ fontSize: '1.8rem', color: 'var(--gold-primary)' }}>${totalRevenue}</h3>
+            <h3 style={{ fontSize: '1.8rem', color: 'var(--gold-primary)' }}>₹{totalRevenue.toLocaleString('en-IN')}</h3>
           </div>
         </div>
         <div className="glass-card" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
@@ -182,7 +182,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </td>
                     <td style={{ padding: '0.8rem 0.5rem', fontWeight: 600 }}>{p.name}</td>
                     <td style={{ padding: '0.8rem 0.5rem', color: 'var(--text-secondary)' }}>{p.category}</td>
-                    <td style={{ padding: '0.8rem 0.5rem', color: 'var(--gold-primary)', fontWeight: 'bold' }}>${p.price}</td>
+                    <td style={{ padding: '0.8rem 0.5rem', color: 'var(--gold-primary)', fontWeight: 'bold' }}>₹{p.price.toLocaleString('en-IN')}</td>
                     <td style={{ padding: '0.8rem 0.5rem' }}>{p.stock} units</td>
                     <td style={{ padding: '0.8rem 0.5rem' }}>
                       <button
@@ -226,7 +226,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>Price ($) *</label>
+                  <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>Price (₹) *</label>
                   <input
                     type="number"
                     required
@@ -346,7 +346,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         {order.items.map(item => (
                           <div key={item.product.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
                             <span>{item.product.name} <span style={{ color: 'var(--text-secondary)' }}>x{item.quantity}</span></span>
-                            <span>${item.product.price * item.quantity}</span>
+                            <span>₹{(item.product.price * item.quantity).toLocaleString('en-IN')}</span>
                           </div>
                         ))}
                       </div>
@@ -357,7 +357,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>{order.customerEmail}</p>
                       <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '0.8rem' }}>
                         <span>Total Paid:</span>
-                        <span style={{ fontWeight: 'bold', color: 'var(--gold-primary)' }}>${order.total}</span>
+                        <span style={{ fontWeight: 'bold', color: 'var(--gold-primary)' }}>₹{order.total.toLocaleString('en-IN')}</span>
                       </div>
                     </div>
                   </div>

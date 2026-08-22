@@ -25,7 +25,7 @@ const DEFAULT_PRODUCTS: Product[] = [
   {
     id: '1',
     name: 'Aurelia Pearl Drops',
-    price: 380,
+    price: 32000,
     category: 'Drops',
     material: '18K Gold',
     gemstone: 'Pearl',
@@ -37,7 +37,7 @@ const DEFAULT_PRODUCTS: Product[] = [
   {
     id: '2',
     name: 'Celeste Diamond Studs',
-    price: 920,
+    price: 78000,
     category: 'Studs',
     material: 'Platinum',
     gemstone: 'Diamond',
@@ -49,7 +49,7 @@ const DEFAULT_PRODUCTS: Product[] = [
   {
     id: '3',
     name: 'Empress Emerald Chandeliers',
-    price: 1450,
+    price: 125000,
     category: 'Chandeliers',
     material: '18K Gold',
     gemstone: 'Emerald',
@@ -61,7 +61,7 @@ const DEFAULT_PRODUCTS: Product[] = [
   {
     id: '4',
     name: 'Elysian Rose Gold Hoops',
-    price: 240,
+    price: 19500,
     category: 'Hoops',
     material: 'Rose Gold',
     gemstone: 'None',
@@ -73,7 +73,7 @@ const DEFAULT_PRODUCTS: Product[] = [
   {
     id: '5',
     name: 'Sapphire Wave Climbers',
-    price: 510,
+    price: 43000,
     category: 'Climbers',
     material: 'Sterling Silver',
     gemstone: 'Sapphire',
@@ -84,8 +84,8 @@ const DEFAULT_PRODUCTS: Product[] = [
   }
 ];
 
-const LOCAL_PRODUCTS_KEY = 'chilanka_products';
-const LOCAL_ORDERS_KEY = 'chilanka_orders';
+const LOCAL_PRODUCTS_KEY = 'chilanka_products_inr';
+const LOCAL_ORDERS_KEY = 'chilanka_orders_inr';
 
 export const db = {
   getProducts: (): Product[] => {
@@ -108,7 +108,7 @@ export const db = {
           customerName: 'Eleanor Vance',
           customerEmail: 'eleanor@vance.design',
           items: [{ product: DEFAULT_PRODUCTS[0], quantity: 1 }],
-          total: 380,
+          total: 32000,
           status: 'Pending',
           date: new Date().toLocaleDateString()
         }

@@ -172,8 +172,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           <div key={item.product.id} style={{ display: 'flex', gap: '0.8rem', alignItems: 'center' }}>
                             <img src={item.product.image} alt={item.product.name} style={{ width: '50px', height: '50px', objectFit: 'cover', borderRadius: '6px' }} />
                             <div style={{ flex: 1 }}>
-                              <h4 style={{ fontSize: '0.9rem', fontWeight: 600 }}>{item.product.name}</h4>
-                              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Qty: {item.quantity} × ${item.product.price}</p>
+                              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Qty: {item.quantity} × ₹{item.product.price.toLocaleString('en-IN')}</p>
                             </div>
                             <button onClick={() => removeFromCart(item.product.id)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
                               <Trash2 size={16} />
@@ -185,7 +184,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '1rem', marginTop: 'auto' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
                           <span style={{ color: 'var(--text-secondary)' }}>Subtotal</span>
-                          <span style={{ fontWeight: 'bold', color: 'var(--gold-primary)' }}>${totalPrice}</span>
+                          <span style={{ fontWeight: 'bold', color: 'var(--gold-primary)' }}>₹{totalPrice.toLocaleString('en-IN')}</span>
                         </div>
                         <button 
                           className="btn-gold" 

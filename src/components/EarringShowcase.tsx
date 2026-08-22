@@ -10,7 +10,7 @@ interface EarringShowcaseProps {
 export const EarringShowcase: React.FC<EarringShowcaseProps> = ({ products, addToCart }) => {
   const [selectedCategory, setSelectedCategory] = React.useState<string>('All');
   const [selectedMaterial, setSelectedMaterial] = React.useState<string>('All');
-  const [priceRange, setPriceRange] = React.useState<number>(2000);
+  const [priceRange, setPriceRange] = React.useState<number>(200000);
   const [hoveredProduct, setHoveredProduct] = React.useState<string | null>(null);
   const [zoomProduct, setZoomProduct] = React.useState<Product | null>(null);
 
@@ -105,13 +105,13 @@ export const EarringShowcase: React.FC<EarringShowcaseProps> = ({ products, addT
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.8rem' }}>
               <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--gold-primary)' }}>Max Price</h4>
-              <span style={{ fontSize: '0.85rem', color: 'var(--gold-primary)', fontWeight: 'bold' }}>${priceRange}</span>
+              <span style={{ fontSize: '0.85rem', color: 'var(--gold-primary)', fontWeight: 'bold' }}>₹{priceRange.toLocaleString('en-IN')}</span>
             </div>
             <input
               type="range"
-              min="100"
-              max="2000"
-              step="50"
+              min="5000"
+              max="200000"
+              step="5000"
               value={priceRange}
               onChange={(e) => setPriceRange(Number(e.target.value))}
               style={{
@@ -211,7 +211,7 @@ export const EarringShowcase: React.FC<EarringShowcaseProps> = ({ products, addT
                         {product.material} • {product.category}
                       </span>
                       <span style={{ color: 'var(--gold-primary)', fontWeight: 'bold' }}>
-                        ${product.price}
+                        ₹{product.price.toLocaleString('en-IN')}
                       </span>
                     </div>
                     <h3 style={{ fontSize: '1.2rem', marginBottom: '0.8rem', fontWeight: 'normal' }}>{product.name}</h3>
@@ -266,7 +266,7 @@ export const EarringShowcase: React.FC<EarringShowcaseProps> = ({ products, addT
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.6', marginBottom: '1.5rem' }}>{zoomProduct.description}</p>
               <div style={{ borderTop: '1px solid var(--border-color)', borderBottom: '1px solid var(--border-color)', padding: '1rem 0', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ color: 'var(--text-secondary)' }}>Exclusive Price</span>
-                <span style={{ fontSize: '1.5rem', color: 'var(--gold-primary)', fontWeight: 'bold' }}>${zoomProduct.price}</span>
+                <span style={{ fontSize: '1.5rem', color: 'var(--gold-primary)', fontWeight: 'bold' }}>₹{zoomProduct.price.toLocaleString('en-IN')}</span>
               </div>
               <div style={{ display: 'flex', gap: '1rem' }}>
                 <button className="btn-gold" style={{ flex: 1 }} onClick={() => { addToCart(zoomProduct); setZoomProduct(null); }}>Add to Bag</button>
