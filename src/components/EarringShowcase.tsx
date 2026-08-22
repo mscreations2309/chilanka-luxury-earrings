@@ -10,7 +10,7 @@ interface EarringShowcaseProps {
 export const EarringShowcase: React.FC<EarringShowcaseProps> = ({ products, addToCart }) => {
   const [selectedCategory, setSelectedCategory] = React.useState<string>('All');
   const [selectedMaterial, setSelectedMaterial] = React.useState<string>('All');
-  const [priceRange, setPriceRange] = React.useState<number>(200000);
+  const [priceRange, setPriceRange] = React.useState<number>(5000);
   const [hoveredProduct, setHoveredProduct] = React.useState<string | null>(null);
   const [zoomProduct, setZoomProduct] = React.useState<Product | null>(null);
 
@@ -109,9 +109,9 @@ export const EarringShowcase: React.FC<EarringShowcaseProps> = ({ products, addT
             </div>
             <input
               type="range"
-              min="5000"
-              max="200000"
-              step="5000"
+              min="500"
+              max="5000"
+              step="100"
               value={priceRange}
               onChange={(e) => setPriceRange(Number(e.target.value))}
               style={{
