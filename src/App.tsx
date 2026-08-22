@@ -12,7 +12,8 @@ import logoImg from './assets/logo.png';
 
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { auth, googleProvider, firestore } from './firebase';
-import { signInWithPopup, signOut, onAuthStateChanged, User } from 'firebase/auth';
+import { signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 export default function App() {
