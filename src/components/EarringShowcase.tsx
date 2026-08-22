@@ -15,7 +15,7 @@ export const EarringShowcase: React.FC<EarringShowcaseProps> = ({ products, addT
   const [zoomProduct, setZoomProduct] = React.useState<Product | null>(null);
 
   const categories = ['All', 'Studs', 'Hoops', 'Drops', 'Chandeliers', 'Climbers'];
-  const materials = ['All', '18K Gold', 'Sterling Silver', 'Rose Gold', 'Platinum'];
+  const materials = ['All', 'Gold Plated', 'Silver Plated', 'Rose Gold Plated', 'Oxidized Silver'];
 
   const filteredProducts = products.filter(p => {
     const matchCategory = selectedCategory === 'All' || p.category === selectedCategory;
