@@ -26,6 +26,30 @@ export interface Order {
 
 const DEFAULT_PRODUCTS: Product[] = [
   {
+    "id": "ai-1",
+    "name": "Lavender Velvet Bow Drops",
+    "price": 1299,
+    "category": "Drops",
+    "material": "Gold Plated",
+    "gemstone": "None",
+    "image": "/images/earring_1.jpg",
+    "description": "Exquisite AI-enhanced premium jewelry photography. Elegant lavender bow drops set in polished gold plating with a luxurious finish.",
+    "stock": 15,
+    "isFeatured": true
+  },
+  {
+    "id": "ai-2",
+    "name": "Lavender Velvet Bow Hoops",
+    "price": 1499,
+    "category": "Hoops",
+    "material": "Gold Plated",
+    "gemstone": "None",
+    "image": "/images/earring_2.jpg",
+    "description": "Exquisite AI-enhanced premium jewelry photography. Elegant lavender bow hoops set in polished gold plating with a luxurious finish.",
+    "stock": 10,
+    "isFeatured": true
+  },
+  {
     "id": "1",
     "name": "Timeless Crystal Crown Climbers",
     "price": 585,
@@ -627,8 +651,8 @@ const DEFAULT_PRODUCTS: Product[] = [
   }
 ];
 
-const LOCAL_PRODUCTS_KEY = 'chilanka_products_inr_v5';
-const LOCAL_ORDERS_KEY = 'chilanka_orders_inr_v5';
+const LOCAL_PRODUCTS_KEY = 'chilanka_products_inr_v6';
+const LOCAL_ORDERS_KEY = 'chilanka_orders_inr_v6';
 
 export const db = {
   getProducts: (): Product[] => {
