@@ -9,11 +9,11 @@ interface CartItem {
 
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { firestore } from '../firebase';
-import type { User } from 'firebase/auth';
+import type { User as FirebaseUser } from 'firebase/auth';
 
 interface CheckoutFlowProps {
   cart: CartItem[];
-  user?: User | null;
+  user?: FirebaseUser | null;
   onOrderComplete: (customerInfo: CustomerInfo) => void;
 }
 
