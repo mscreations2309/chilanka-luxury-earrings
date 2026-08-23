@@ -196,19 +196,34 @@ export const UserAccount: React.FC<UserAccountProps> = ({ user, onSignOut }) => 
                         </div>
                       </div>
                       
-                      <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '1rem', marginTop: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ 
-                          padding: '0.3rem 0.8rem', 
-                          borderRadius: '20px', 
-                          fontSize: '0.85rem',
-                          background: order.status === 'Delivered' ? 'rgba(34, 197, 94, 0.1)' : (order.status === 'Shipped' ? 'rgba(59, 130, 246, 0.1)' : 'rgba(212, 175, 55, 0.1)'),
-                          color: order.status === 'Delivered' ? '#4ade80' : (order.status === 'Shipped' ? '#60a5fa' : 'var(--gold-primary)')
-                        }}>
-                          {order.status}
-                        </span>
+                      <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '1rem', marginTop: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+                        <div>
+                          <span style={{ 
+                            padding: '0.3rem 0.8rem', 
+                            borderRadius: '20px', 
+                            fontSize: '0.85rem',
+                            display: 'inline-block',
+                            background: order.status === 'Delivered' ? 'rgba(34, 197, 94, 0.1)' : (order.status === 'Shipped' || order.status === 'Out for Delivery' ? 'rgba(59, 130, 246, 0.1)' : order.status === 'Cancelled' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(212, 175, 55, 0.1)'),
+                            color: order.status === 'Delivered' ? '#4ade80' : (order.status === 'Shipped' || order.status === 'Out for Delivery' ? '#60a5fa' : order.status === 'Cancelled' ? '#ef4444' : 'var(--gold-primary)')
+                          }}>
+                            {order.status}
+                          </span>
+                          
+                          {(order.courierName || order.trackingLink) && (
+                            <div style={{ marginTop: '0.8rem', fontSize: '0.85rem' }}>
+                              {order.courierName && <p style={{ margin: '0 0 0.3rem 0', color: 'var(--text-secondary)' }}>Courier: <span style={{ color: '#fff' }}>{order.courierName}</span></p>}
+                              {order.trackingLink && <a href={order.trackingLink} target="_blank" rel="noreferrer" style={{ color: '#60a5fa', textDecoration: 'none' }}>Track Package →</a>}
+                            </div>
+                          )}
+                        </div>
                         
-                        <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                        <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', textAlign: 'right' }}>
                           {order.items.length} item(s)
+                          <div style={{ marginTop: '0.5rem', fontSize: '0.8rem' }}>
+                            {order.items.map(item => (
+                              <div key={item.product.id}>{item.product.name} (x{item.quantity})</div>
+                            ))}
+                          </div>
                         </div>
                       </div>
                     </div>

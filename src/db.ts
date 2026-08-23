@@ -18,7 +18,9 @@ export interface Order {
   customerEmail: string;
   items: { product: Product; quantity: number }[];
   total: number;
-  status: 'Pending' | 'Shipped' | 'Delivered';
+  status: 'Pending' | 'Processing' | 'Shipped' | 'Out for Delivery' | 'Delivered' | 'Cancelled';
+  courierName?: string;
+  trackingLink?: string;
   date: string;
 }
 
