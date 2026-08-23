@@ -33,10 +33,20 @@ export const UserAccount: React.FC<UserAccountProps> = ({ user, onSignOut }) => 
   });
   const [orders, setOrders] = React.useState<Order[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
+  const [errorMsg, setErrorMsg] = React.useState('');
   const [saveMessage, setSaveMessage] = React.useState('');
 
   React.useEffect(() => {
     let isMounted = true;
+    
+    // Safety timeout in case Firestore isn't initialized on the Firebase console
+    const timeoutId = setTimeout(() => {
+      if (isMounted) {
+        setIsLoading(false);
+        setErrorMsg('Could not connect to the database. If you are the admin, please ensure "Firestore Database" is created and enabled in your Firebase Console.');
+      }
+    }, 6000);
+
     const fetchData = async () => {
       try {
         // Run profile and order queries in parallel
@@ -59,13 +69,20 @@ export const UserAccount: React.FC<UserAccountProps> = ({ user, onSignOut }) => 
         setOrders(fetchedOrders.reverse());
       } catch (error) {
         console.error("Error fetching account data:", error);
+        if (isMounted) setErrorMsg('An error occurred while loading your account.');
       } finally {
-        if (isMounted) setIsLoading(false);
+        if (isMounted) {
+          clearTimeout(timeoutId);
+          setIsLoading(false);
+        }
       }
     };
 
     fetchData();
-    return () => { isMounted = false; };
+    return () => { 
+      isMounted = false; 
+      clearTimeout(timeoutId);
+    };
   }, [user]);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -104,6 +121,15 @@ export const UserAccount: React.FC<UserAccountProps> = ({ user, onSignOut }) => 
     return (
       <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <p style={{ color: 'var(--gold-primary)' }}>Loading account...</p>
+      </div>
+    );
+  }
+
+  if (errorMsg) {
+    return (
+      <div style={{ minHeight: '80vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem', padding: '2rem', textAlign: 'center' }}>
+        <p style={{ color: '#ef4444', fontSize: '1.2rem', maxWidth: '600px' }}>{errorMsg}</p>
+        <button className="btn-outline" onClick={() => navigate('/')}>Return to Store</button>
       </div>
     );
   }
