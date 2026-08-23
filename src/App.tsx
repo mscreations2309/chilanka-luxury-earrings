@@ -47,8 +47,28 @@ export default function App() {
           const userDoc = await getDoc(doc(firestore, 'users', currentUser.uid));
           if (userDoc.exists()) {
             const data = userDoc.data();
-            if (data.cart) {
-              setCart(data.cart);
+            if (data.cart && Array.isArray(data.cart)) {
+              setCart(prevCart => {
+                const mergedMap = new Map();
+                // 1. Add current local items to map
+                prevCart.forEach(item => mergedMap.set(item.product.id, item));
+                
+                // 2. Add or merge cloud items
+                data.cart.forEach((cloudItem: { product: Product; quantity: number }) => {
+                  if (mergedMap.has(cloudItem.product.id)) {
+                    const localItem = mergedMap.get(cloudItem.product.id);
+                    // Merge by taking the higher quantity to avoid accidental cart clears or duplication explosions
+                    mergedMap.set(cloudItem.product.id, { 
+                      ...localItem, 
+                      quantity: Math.max(localItem.quantity, cloudItem.quantity) 
+                    });
+                  } else {
+                    mergedMap.set(cloudItem.product.id, cloudItem);
+                  }
+                });
+                
+                return Array.from(mergedMap.values());
+              });
             }
           }
         } catch (e) {
