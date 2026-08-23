@@ -2,20 +2,37 @@ import React from 'react';
 import type { Product, Order } from '../db';
 import { Plus, Trash2, DollarSign, Package, ShoppingBag } from 'lucide-react';
 
+import { firestore } from '../firebase';
+import { collection, getDocs, doc, setDoc } from 'firebase/firestore';
+
 interface AdminPanelProps {
   products: Product[];
-  orders: Order[];
   onUpdateProducts: (newProducts: Product[]) => void;
-  onUpdateOrders: (newOrders: Order[]) => void;
 }
 
 export const AdminPanel: React.FC<AdminPanelProps> = ({
   products,
-  orders,
-  onUpdateProducts,
-  onUpdateOrders
+  onUpdateProducts
 }) => {
   const [activeTab, setActiveTab] = React.useState<'products' | 'orders'>('products');
+  const [orders, setOrders] = React.useState<Order[]>([]);
+  
+  React.useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        const querySnapshot = await getDocs(collection(firestore, 'orders'));
+        const fetchedOrders: Order[] = [];
+        querySnapshot.forEach((doc) => {
+          fetchedOrders.push(doc.data() as Order);
+        });
+        // Simplistic sort by ID (which contains timestamp logic ideally) or just reverse
+        setOrders(fetchedOrders.reverse());
+      } catch (error) {
+        console.error("Error fetching orders for admin:", error);
+      }
+    };
+    fetchOrders();
+  }, []);
   
   // Product state management
   const [newProduct, setNewProduct] = React.useState<Partial<Product>>({
@@ -73,14 +90,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     }
   };
 
-  const handleUpdateOrderStatus = (orderId: string, newStatus: 'Pending' | 'Shipped' | 'Delivered') => {
-    const updated = orders.map(o => {
-      if (o.id === orderId) {
-        return { ...o, status: newStatus };
-      }
-      return o;
-    });
-    onUpdateOrders(updated);
+  const handleUpdateOrderStatus = async (orderId: string, newStatus: 'Pending' | 'Shipped' | 'Delivered') => {
+    try {
+      await setDoc(doc(firestore, 'orders', orderId), { status: newStatus }, { merge: true });
+      const updated = orders.map(o => {
+        if (o.id === orderId) {
+          return { ...o, status: newStatus };
+        }
+        return o;
+      });
+      setOrders(updated);
+    } catch (e) {
+      console.error("Error updating order status in Firestore", e);
+    }
   };
 
   return (

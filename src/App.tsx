@@ -7,6 +7,7 @@ import { AdminPanel } from './components/AdminPanel';
 import { AdminAuth } from './components/AdminAuth';
 import { CheckoutFlow } from './components/CheckoutFlow';
 import type { CustomerInfo } from './components/CheckoutFlow';
+import { UserAccount } from './components/UserAccount';
 import confetti from 'canvas-confetti';
 import logoImg from './assets/logo.png';
 
@@ -138,6 +139,7 @@ export default function App() {
 
     const newOrder: Order = {
       id: `ORD-${Math.floor(100000 + Math.random() * 900000)}`,
+      userId: user?.uid || undefined,
       customerName: customerInfo.name,
       customerEmail: customerInfo.email,
       items: [...cart],
@@ -145,6 +147,11 @@ export default function App() {
       status: 'Pending',
       date: new Date().toLocaleDateString('en-IN')
     };
+
+    // Save to Firestore
+    setDoc(doc(firestore, 'orders', newOrder.id), newOrder).catch(e => 
+      console.error("Error saving order to Firestore", e)
+    );
 
     handleUpdateOrders([newOrder, ...orders]);
 
@@ -230,9 +237,7 @@ export default function App() {
             <AdminAuth>
               <AdminPanel
                 products={products}
-                orders={orders}
                 onUpdateProducts={handleUpdateProducts}
-                onUpdateOrders={handleUpdateOrders}
               />
             </AdminAuth>
           } />
@@ -243,6 +248,16 @@ export default function App() {
               user={user}
               onOrderComplete={handleOrderComplete}
             />
+          } />
+
+          <Route path="/account" element={
+            user ? (
+              <UserAccount user={user} onSignOut={handleSignOut} />
+            ) : (
+              <div style={{ textAlign: 'center', padding: '4rem' }}>
+                <h2 style={{ color: 'var(--gold-primary)' }}>Please sign in to view your account.</h2>
+              </div>
+            )
           } />
         </Routes>
       </main>

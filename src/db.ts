@@ -13,6 +13,7 @@ export interface Product {
 
 export interface Order {
   id: string;
+  userId?: string;
   customerName: string;
   customerEmail: string;
   items: { product: Product; quantity: number }[];

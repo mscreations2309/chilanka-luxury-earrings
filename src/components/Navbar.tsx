@@ -67,6 +67,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               style={{ width: '32px', height: '32px', borderRadius: '50%', border: '1px solid var(--gold-primary)' }} 
             />
             <button 
+              onClick={() => navigate('/account')}
+              style={{
+                background: 'transparent',
+                border: '1px solid var(--gold-primary)',
+                color: 'var(--gold-primary)',
+                padding: '0.4rem 0.8rem',
+                borderRadius: '4px',
+                cursor: 'pointer',
+                fontSize: '0.8rem'
+              }}
+            >
+              Account
+            </button>
+            <button 
               onClick={onSignOut}
               style={{
                 background: 'transparent',
