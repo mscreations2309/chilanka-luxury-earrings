@@ -36,33 +36,36 @@ export const UserAccount: React.FC<UserAccountProps> = ({ user, onSignOut }) => 
   const [saveMessage, setSaveMessage] = React.useState('');
 
   React.useEffect(() => {
+    let isMounted = true;
     const fetchData = async () => {
-      setIsLoading(true);
       try {
-        // Fetch Profile
-        const userDoc = await getDoc(doc(firestore, 'users', user.uid));
+        // Run profile and order queries in parallel
+        const profilePromise = getDoc(doc(firestore, 'users', user.uid));
+        const ordersPromise = getDocs(query(collection(firestore, 'orders'), where('userId', '==', user.uid)));
+        
+        const [userDoc, querySnapshot] = await Promise.all([profilePromise, ordersPromise]);
+        
+        if (!isMounted) return;
+
         if (userDoc.exists() && userDoc.data().profile) {
           setProfile(prev => ({ ...prev, ...userDoc.data().profile }));
         }
 
-        // Fetch Orders
-        const q = query(collection(firestore, 'orders'), where('userId', '==', user.uid));
-        const querySnapshot = await getDocs(q);
         const fetchedOrders: Order[] = [];
         querySnapshot.forEach((doc) => {
           fetchedOrders.push(doc.data() as Order);
         });
         
-        // Sort by date (assuming id has some sequential nature or date is sortable, here we just reverse)
         setOrders(fetchedOrders.reverse());
       } catch (error) {
         console.error("Error fetching account data:", error);
       } finally {
-        setIsLoading(false);
+        if (isMounted) setIsLoading(false);
       }
     };
 
     fetchData();
+    return () => { isMounted = false; };
   }, [user]);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
