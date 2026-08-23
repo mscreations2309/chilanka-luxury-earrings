@@ -7,8 +7,13 @@ interface CartItem {
   quantity: number;
 }
 
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { firestore } from '../firebase';
+import type { User } from 'firebase/auth';
+
 interface CheckoutFlowProps {
   cart: CartItem[];
+  user?: User | null;
   onOrderComplete: (customerInfo: CustomerInfo) => void;
 }
 
@@ -31,9 +36,10 @@ type Step = 'address' | 'payment' | 'review' | 'success';
 
 import { useNavigate } from 'react-router-dom';
 
-export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({ cart, onOrderComplete }) => {
+export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({ cart, user, onOrderComplete }) => {
   const navigate = useNavigate();
   const [step, setStep] = React.useState<Step>('address');
+  const [saveProfile, setSaveProfile] = React.useState(true);
   const [customerInfo, setCustomerInfo] = React.useState<CustomerInfo>({
     name: '',
     email: '',
@@ -49,6 +55,26 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({ cart, onOrderComplet
     cardCvv: ''
   });
   const [errors, setErrors] = React.useState<Partial<CustomerInfo>>({});
+
+  // Fetch saved profile on mount
+  React.useEffect(() => {
+    if (user) {
+      setCustomerInfo(prev => ({
+        ...prev,
+        name: user.displayName || prev.name,
+        email: user.email || prev.email
+      }));
+
+      getDoc(doc(firestore, 'users', user.uid)).then(userDoc => {
+        if (userDoc.exists()) {
+          const data = userDoc.data();
+          if (data.profile) {
+            setCustomerInfo(prev => ({ ...prev, ...data.profile }));
+          }
+        }
+      }).catch(e => console.error("Error fetching user profile", e));
+    }
+  }, [user]);
 
   const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
   const deliveryFee = subtotal > 50000 ? 0 : 299;
@@ -99,6 +125,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({ cart, onOrderComplet
   };
 
   const handlePlaceOrder = () => {
+    if (user && saveProfile) {
+      setDoc(doc(firestore, 'users', user.uid), { profile: customerInfo }, { merge: true })
+        .catch(e => console.error("Error saving profile", e));
+    }
     onOrderComplete(customerInfo);
     setStep('success');
   };
@@ -231,6 +261,21 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({ cart, onOrderComplet
                     {errors.state && <p style={errorStyle}>{errors.state}</p>}
                   </div>
                 </div>
+
+                {user && (
+                  <div style={{ marginTop: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+                    <input 
+                      type="checkbox" 
+                      id="save-profile" 
+                      checked={saveProfile} 
+                      onChange={(e) => setSaveProfile(e.target.checked)}
+                      style={{ cursor: 'pointer', width: '18px', height: '18px', accentColor: 'var(--gold-primary)' }}
+                    />
+                    <label htmlFor="save-profile" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+                      Save this information to my profile for faster checkout next time
+                    </label>
+                  </div>
+                )}
 
                 <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem' }}>
                   <button className="btn-outline" onClick={() => navigate('/')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

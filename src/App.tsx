@@ -240,6 +240,7 @@ export default function App() {
           <Route path="/checkout" element={
             <CheckoutFlow
               cart={cart}
+              user={user}
               onOrderComplete={handleOrderComplete}
             />
           } />
